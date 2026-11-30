@@ -24,7 +24,7 @@ jobs:
           which bash || true
 
       - name: 2. Run get-jfrog-credentials
-        uses: hazelcast/docker-actions/get-jfrog-credentials@master
+        uses: hz-devops-test/docker-actions/get-jfrog-credentials@master
         with:
           aws-role-to-assume: ${{ vars.AWS_HAZELCAST_OIDC_GITHUB_ACTIONS_ROLE_ARN }}
           jfrog-oidc-provider-name: ${{ github.repository_owner }}-snapshot-internal
