@@ -1,4 +1,4 @@
-name: Test Container PATH with JFrog Action
+ename: Test Container PATH with JFrog Action
 
 on:
   workflow_dispatch:
@@ -13,9 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     # Match the environment where AWS_HAZELCAST_OIDC_GITHUB_ACTIONS_ROLE_ARN is defined (e.g. test or live)
     environment: test
-    container: rockylinux:9
-    env:
-      PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    container: rockylinux:9.3
 
     steps:
       - name: 1. Check PATH and bash BEFORE get-jfrog-credentials
