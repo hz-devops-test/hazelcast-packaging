@@ -1,4 +1,4 @@
-ename: Test Container PATH with JFrog Action
+name: Test Container PATH with JFrog Action
 
 on:
   workflow_dispatch:
