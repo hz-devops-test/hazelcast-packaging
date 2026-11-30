@@ -1,23 +1,45 @@
-name: Build PR
+name: Test Container PATH with JFrog Action
 
 on:
-  pull_request:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
 
 jobs:
-  test-scripts:
-    runs-on: ubuntu-slim
+  test-path:
+    name: Reproduce PATH behavior in rockylinux:9
+    runs-on: ubuntu-latest
+    # Match the environment where AWS_HAZELCAST_OIDC_GITHUB_ACTIONS_ROLE_ARN is defined (e.g. test or live)
+    environment: test
+    container: rockylinux:9
+
     steps:
-      - name: Checkout hazelcast-packaging repo
-        uses: actions/checkout@v7
-
-      - name: Test scripts
+      - name: 1. Check PATH and bash BEFORE get-jfrog-credentials
+        shell: /bin/sh -e {0}
         run: |
-          ./test_scripts.sh
+          echo "=== BEFORE get-jfrog-credentials ==="
+          echo "PATH=${PATH}"
+          which bash || true
 
-  publish-packages:
-    uses: ./.github/workflows/publish-packages.yml
-    with:
-      VERSION: ${{ github.ref }}
-      RELEASE_TYPE: ALL
-      ENVIRONMENT: test
-    secrets: inherit
+      - name: 2. Run get-jfrog-credentials
+        uses: hazelcast/docker-actions/get-jfrog-credentials@master
+        with:
+          aws-role-to-assume: ${{ vars.AWS_HAZELCAST_OIDC_GITHUB_ACTIONS_ROLE_ARN }}
+          jfrog-oidc-provider-name: ${{ github.repository_owner }}-snapshot-internal
+
+      - name: 3. Check PATH and GITHUB_PATH AFTER get-jfrog-credentials (using /bin/sh)
+        shell: /bin/sh -e {0}
+        run: |
+          echo "=== AFTER get-jfrog-credentials ==="
+          echo "PATH=${PATH}"
+          echo "GITHUB_PATH contents:"
+          cat "${GITHUB_PATH}" || true
+          echo "which bash:"
+          which bash || echo "bash NOT FOUND in PATH"
+
+      - name: 4. Reproduce the exact failure (default bash shell)
+        shell: bash
+        run: |
+          echo "If you see this, bash resolved in PATH!"
