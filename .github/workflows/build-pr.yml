@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     # Match the environment where AWS_HAZELCAST_OIDC_GITHUB_ACTIONS_ROLE_ARN is defined (e.g. test or live)
     environment: test
-    container: rockylinux:9
+    #container: rockylinux:9
 
     steps:
       - name: 1. Check PATH and bash BEFORE get-jfrog-credentials
