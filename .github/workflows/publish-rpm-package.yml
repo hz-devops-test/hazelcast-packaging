@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       id-token: write
-    container: registry.access.redhat.com/ubi9/ubi:9.9
+    container: rockylinux:9.3
     env:
       HZ_VERSION: ${{ inputs.HZ_VERSION }}
       PACKAGE_VERSION: ${{ inputs.PACKAGE_VERSION || inputs.HZ_VERSION }}
@@ -51,11 +51,8 @@ jobs:
 
       - name: Install Required tools
         run: |
-          dnf install \
+          yum install \
             --assumeyes \
-            --nogpgcheck \
-            --repofrompath=rocky9-baseos,https://dl.rockylinux.org/pub/rocky/9/BaseOS/$(uname -m)/os/ \
-            --enablerepo=rocky9-baseos \
             gettext \
             jq \
             rpm-build \
