@@ -33,12 +33,13 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       id-token: write
-    container: rockylinux:9.3
+    container: rockylinux:9
     env:
       HZ_VERSION: ${{ inputs.HZ_VERSION }}
       PACKAGE_VERSION: ${{ inputs.PACKAGE_VERSION || inputs.HZ_VERSION }}
       HZ_DISTRIBUTION: ${{ inputs.HZ_DISTRIBUTION }}
       RPM_REPO: ${{ vars.RPM_REPO }}
+      PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
     steps:
       - name: Checkout hazelcast-packaging repo
         uses: actions/checkout@v7
