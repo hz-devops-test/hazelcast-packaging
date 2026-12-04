@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       id-token: write
-    container: rockylinux:9
+    container: registry.access.redhat.com/ubi9/ubi:9.9
     env:
       HZ_VERSION: ${{ inputs.HZ_VERSION }}
       PACKAGE_VERSION: ${{ inputs.PACKAGE_VERSION || inputs.HZ_VERSION }}
@@ -51,8 +51,11 @@ jobs:
 
       - name: Install Required tools
         run: |
-          yum install \
+          dnf install \
             --assumeyes \
+            --nogpgcheck \
+            --repofrompath=rocky9-baseos,https://dl.rockylinux.org/pub/rocky/9/BaseOS/$(uname -m)/os/ \
+            --enablerepo=rocky9-baseos \
             gettext \
             jq \
             rpm-build \
@@ -180,19 +183,6 @@ jobs:
         with:
           aws-role-to-assume: ${{ vars.AWS_HAZELCAST_OIDC_GITHUB_ACTIONS_ROLE_ARN }}
           jfrog-oidc-provider-name: ${{ github.repository_owner }}-write-dev-account
-
-      # rockylinux:9.9+ omits PATH in image metadata, causing the JFrog step's
-      # GITHUB_PATH update to wipe system paths. Remove once fixed upstream:
-      # https://github.com/actions/runner/issues/4880
-      - name: Restore system PATH
-        shell: /bin/sh -e {0}
-        run: |
-          echo "/usr/local/sbin
-          /usr/local/bin
-          /usr/sbin
-          /usr/bin
-          /sbin
-          /bin" >> ${GITHUB_PATH}
 
       - name: Upload RPM package
         run: |
