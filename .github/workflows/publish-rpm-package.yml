@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       id-token: write
-    container: rockylinux:9
+    container: rockylinux:9@sha256:03303863808e9cd79f0c58c833db3e5f9cde9f2abe16804a267b05dc54af86e4
     env:
       HZ_VERSION: ${{ inputs.HZ_VERSION }}
       PACKAGE_VERSION: ${{ inputs.PACKAGE_VERSION || inputs.HZ_VERSION }}
