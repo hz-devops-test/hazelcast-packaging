@@ -64,9 +64,7 @@ rm -rf $RPM_BUILD_ROOT
 echo 'hazelcastDownloadId=rpm' > "%{buildroot}%{_prefix}/lib/hazelcast/lib/hazelcast-download.properties"
 
 # Dynamically include bom.cdx.json when present in the distribution.
-# The extra_files.list file must have at least one file; otherwise, 
-# the build fails.
-echo "%{_prefix}/lib/hazelcast/release_notes.txt" > extra_files.list
+: > extra_files.list
 if [ -f "%{buildroot}%{_prefix}/lib/hazelcast/bom.cdx.json" ]; then
     echo "%{_prefix}/lib/hazelcast/bom.cdx.json" >> extra_files.list
 fi
@@ -94,6 +92,7 @@ printf "\n\nUse 'hz start' or 'systemctl start hazelcast' to start the Hazelcast
    %{_prefix}/lib/hazelcast/LICENSE
 %endif
 %{_prefix}/lib/hazelcast/NOTICE
+%{_prefix}/lib/hazelcast/release_notes.txt
 %{_prefix}/lib/hazelcast/bin
 %{_prefix}/lib/hazelcast/lib
 %{_prefix}/lib/hazelcast/licenses
