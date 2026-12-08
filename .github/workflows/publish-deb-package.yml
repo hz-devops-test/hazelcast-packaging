@@ -50,6 +50,12 @@ jobs:
       - name: Checkout hazelcast-packaging repo
         uses: actions/checkout@v7
 
+      - name: Checkout hazelcast-docker repo
+        uses: actions/checkout@v7
+        with:
+          repository: hazelcast/hazelcast-docker
+          path: 'hazelcast-docker
+
       - name: Install prerequisites
         run: |
           apt-get update
