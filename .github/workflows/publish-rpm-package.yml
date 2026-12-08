@@ -59,6 +59,7 @@ jobs:
             rpm-build \
             rpm-sign \
             systemd-rpm-macros \
+            tar \
             wget \
             which
 
@@ -154,6 +155,21 @@ jobs:
             --setopt=localpkg_gpgcheck=1 \
             --verbose \
             "${{ steps.create-rpm-package.outputs.file }}"
+
+      - name: Verify installed package contents
+        run: |
+          set -euo pipefail
+          TARBALL="build/rpmbuild/SOURCES/${HZ_DISTRIBUTION}-${HZ_VERSION}.tar.gz"
+          if tar -tzf "${TARBALL}" | grep -q '/bom\.cdx\.json$'; then
+            if [ -f /usr/lib/hazelcast/bom.cdx.json ] && rpm -ql "${HZ_DISTRIBUTION}" | grep -q '^/usr/lib/hazelcast/bom\.cdx\.json$'; then
+              echo "XXXXXXXXXXXX bom.cdx.json EXISTS and is installed at /usr/lib/hazelcast/bom.cdx.json XXXXXXXXXXXX"
+            else
+              echo "XXXXXXXXXXXX ERROR: bom.cdx.json EXISTS in tarball but is MISSING after RPM install XXXXXXXXXXXX"
+              exit 1
+            fi
+          else
+            echo "XXXXXXXXXXXX bom.cdx.json DOES NOT EXIST in source tarball; skipping check XXXXXXXXXXXX"
+          fi
 
       - name: Start Hazelcast
         id: run-hazelcast
