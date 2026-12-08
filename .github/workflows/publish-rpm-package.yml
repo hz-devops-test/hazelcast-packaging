@@ -156,6 +156,11 @@ jobs:
             --verbose \
             "${{ steps.create-rpm-package.outputs.file }}"
 
+      - name: List installed Hazelcast files
+        run: |
+          set -euo pipefail
+          find /usr/lib/hazelcast -mindepth 1 | sort
+          
       - name: Verify installed package contents
         run: |
           set -euo pipefail
