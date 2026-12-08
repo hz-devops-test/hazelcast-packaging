@@ -159,11 +159,14 @@ jobs:
       - name: Verify installed package contents
         run: |
           set -euo pipefail
-          if [ -f /usr/lib/hazelcast/bom.cdx.json ]; then
-            rpm -qf /usr/lib/hazelcast/bom.cdx.json
-            echo "XXXXXXXXXXXX bom.cdx.json EXISTS at /usr/lib/hazelcast/bom.cdx.json XXXXXXXXXXXX"
+          SBOM_FILE="/usr/lib/hazelcast/bom.cdx.json"
+
+          if [ -s "${SBOM_FILE}" ]; then
+            jq -e . "${SBOM_FILE}" > /dev/null
+            SBOM_SIZE=$(stat -c%s "${SBOM_FILE}")
+            echo "XXXXXXXXXXXX bom.cdx.json EXISTS (size: ${SBOM_SIZE} bytes) and is valid JSON at ${SBOM_FILE} XXXXXXXXXXXX"
           else
-            echo "XXXXXXXXXXXX bom.cdx.json DOES NOT EXIST at /usr/lib/hazelcast/bom.cdx.json XXXXXXXXXXXX"
+            echo "XXXXXXXXXXXX bom.cdx.json DOES NOT EXIST (or is empty) at ${SBOM_FILE} XXXXXXXXXXXX"
           fi
 
       - name: Start Hazelcast
