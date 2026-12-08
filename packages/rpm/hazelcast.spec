@@ -63,7 +63,7 @@ rm -rf $RPM_BUILD_ROOT
 
 echo 'hazelcastDownloadId=rpm' > "%{buildroot}%{_prefix}/lib/hazelcast/lib/hazelcast-download.properties"
 
-echo "# Optional files" > optional_files.list
+echo "%defattr(-,root,root,-)" > optional_files.list
 if [ -f "%{buildroot}%{_prefix}/lib/hazelcast/bom.cdx.json" ]; then
     echo "%{_prefix}/lib/hazelcast/bom.cdx.json" >> optional_files.list
 fi
