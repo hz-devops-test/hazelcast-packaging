@@ -63,6 +63,11 @@ rm -rf $RPM_BUILD_ROOT
 
 echo 'hazelcastDownloadId=rpm' > "%{buildroot}%{_prefix}/lib/hazelcast/lib/hazelcast-download.properties"
 
+touch optional_files.list
+if [ -f "%{buildroot}%{_prefix}/lib/hazelcast/bom.cdx.json" ]; then
+    echo "%{_prefix}/lib/hazelcast/bom.cdx.json" >> optional_files.list
+fi
+
 %clean
 rm -rf $RPM_BUILD_ROOT
 
@@ -80,14 +85,13 @@ printf "\n\nUse 'hz start' or 'systemctl start hazelcast' to start the Hazelcast
 %postun
 %systemd_postun %{name}.service
 
-%files
+%files -f optional_files.list
 # The LICENSE file contains Apache 2 license and is only present in OS
 %if "%{hzdistribution}" == "hazelcast"
    %{_prefix}/lib/hazelcast/LICENSE
 %endif
 %{_prefix}/lib/hazelcast/NOTICE
 %{_prefix}/lib/hazelcast/bin
-%{_prefix}/lib/hazelcast/bom.cdx.json
 %{_prefix}/lib/hazelcast/lib
 %{_prefix}/lib/hazelcast/licenses
 %{_prefix}/lib/hazelcast/release_notes.txt
